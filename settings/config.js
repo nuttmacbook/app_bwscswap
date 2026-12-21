@@ -92,7 +92,7 @@ export default {
             // EXAMPLES: four games to show how the directory looks (pictures in public/apps/). Replace with your real apps;
             // fill url to make one live ("" = Coming soon).
             {
-                id: "scrapplanettower", name: "Scrap Planet Tower", category: "games",
+                id: "scrapplanettower", name: "Scrap Planet Tower", category: "games", core: true,
                 url: "https://scrapplanettower.bluewolfchain.com", addedAt: "2026-1-1", featured: true,
                 logo: "/apps/scrapplanettower-logo.jpg", cover: "/apps/scrapplanettower-cover.jpg",
                 screenshots:  [
@@ -101,7 +101,7 @@ export default {
                     "/apps/scrapplanettower-screen-2.png",
                     "/apps/scrapplanettower-screen-3.png",
                 ],
-                developer: "BWSC Unity Team", risk: "low",
+                risk: "low",
                 description: "Build your defense, explore the Scrap Planet, and rise through the ranks!",
                 about: "Scrap Planet Tower challenges players to construct and upgrade towers across 7 stages. Each stage brings new challenges that test your defensive strategies.\n\nDiscover NFT Loot Boxes containing Gear and Metal, or get lucky and unlock new towers to expand your collection.\n\nTake part in seasonal competitions, climb the leaderboard, and earn monthly rewards based on your ranking.",
                 programs: [
