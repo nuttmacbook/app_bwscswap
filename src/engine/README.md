@@ -10,3 +10,4 @@
   - `app`: วาดหน้า, รัน tx, หน้า "Setup is not finished"
   - `helpers`: format ตัวเลขและ address, ลิงก์ explorer
 - `settings.js`: อ่านและตรวจ `settings/config.js` (เชนจำลองส่ง `VITE_CONFIG` มาทับได้) แล้ว export `config`, `settings`, `problems`
+https://offer-playing-pas-sealed.trycloudflare.com

@@ -80,18 +80,36 @@ export default {
             //     audit: { by: "Example Audits", url: "https://example.com/audits/bwscdex.pdf", date: "2026-12" },
             //     links: { docs: "https://www.bluewolfchain.com/#/docs" },
             // },
-            // explorer: { hidden: true },
+            swap: { hidden: true },
+            limit: { hidden: true },
+            pool: { hidden: true },
+            bridge: { hidden: true },
+            stake: { hidden: true },
+            send: { hidden: true },
+            explorer: { hidden: true },
         },
         apps: [
             // EXAMPLES: four games to show how the directory looks (pictures in public/apps/). Replace with your real apps;
             // fill url to make one live ("" = Coming soon).
-            // { id: "wolf-runner", name: "Wolf Runner", category: "games", url: "", addedAt: "2026-11-15", featured: true,
-            //     logo: "/apps/wolf-runner.svg", cover: "/apps/wolf-runner-cover.svg", developer: "Night Pack Studio",
-            //     description: "Run through the night forest, dodge traps and collect coins. Best scores win weekly prizes.",
-            //     about: "An endless runner in a forest that changes every night. Jump, slide and dash past traps and collect BWSC on the way.\n\nThe best ten scores of each week share the prize pool. Scores are written to the chain, so anyone can check the leaderboard.",
-            //     tags: [ "arcade", "runner", "leaderboard" ], risk: "low",
-            //     audit: { by: "Example Audits", url: "https://example.com/audits/wolf-runner.pdf", date: "2026-11" },
-            //     links: { website: "https://example.com/wolf-runner", x: "https://x.com/example" } },
+            {
+                id: "scrapplanettower", name: "Scrap Planet Tower", category: "games",
+                url: "https://scrapplanettower.bluewolfchain.com", addedAt: "2026-1-1", featured: true,
+                logo: "/apps/scrapplanettower-logo.jpg", cover: "/apps/scrapplanettower-cover.jpg",
+                screenshots:  [
+                    "/apps/scrapplanettower-screen-0.png",
+                    "/apps/scrapplanettower-screen-1.png",
+                    "/apps/scrapplanettower-screen-2.png",
+                    "/apps/scrapplanettower-screen-3.png",
+                ],
+                developer: "BWSC Unity Team", risk: "low",
+                description: "Build your defense, explore the Scrap Planet, and rise through the ranks!",
+                about: "Scrap Planet Tower challenges players to construct and upgrade towers across 7 stages. Each stage brings new challenges that test your defensive strategies.\n\nDiscover NFT Loot Boxes containing Gear and Metal, or get lucky and unlock new towers to expand your collection.\n\nTake part in seasonal competitions, climb the leaderboard, and earn monthly rewards based on your ranking.",
+                programs: [
+                    { label: "Nft", address: "0x6719e754e19fdeddf99db6111cf9eebd7a7c637c" },
+                    { label: "Router", address: "0x9ee79e4d54e6c557ca77cb328af085701745a784" }
+                ],
+                tags: ["arcade", "tower defense", "leaderboard"]
+            },
             // { id: "chain-chess", name: "Chain Chess", category: "games", url: "", addedAt: "2026-10-01", featured: true, status: "beta",
             //     logo: "/apps/chain-chess.svg", cover: "/apps/chain-chess-cover.svg", developer: "Bluewolfchain",
             //     description: "Play chess against anyone. Every move is a transaction, every game can be replayed from the chain.",
@@ -196,7 +214,7 @@ export default {
         // Starting slippage and the slippage buttons, in basis points (50 = 0.5%). Each visitor can change theirs
         // (any value from 0.01% to 50%); the page remembers it in that browser.
         slippageBps: 50,
-        slippageChoices: [ 10, 50, 100 ],
+        slippageChoices: [10, 50, 100],
         // Starting transaction deadline in minutes: a swap / deposit / withdrawal still waiting after this is refused
         // by the exchange, so it can never fill at an old price. Visitors can change it (1 minute to 3 days).
         deadlineMinutes: 20,
