@@ -68,6 +68,20 @@ export default {
             { id: "nft", label: "NFT", tone: "violet" },
             { id: "social", label: "Social", tone: "emerald" },
         ],
+        // The built-in apps (this website's own pages): change any of their details here, by id, without touching code.
+        // ids: swap, limit, pool, bridge, stake, send, explorer. Only the keys you give change; the rest stay as built in.
+        // Keys: name, category, description, about, logo, cover, screenshots, developer, links, tags, risk, audit,
+        //       addedAt, status ("beta"), featured, hidden (true = not listed anywhere)
+        // They always keep: the Core badge, their page (url) and their programs (from `programs` above).
+        builtIn: {
+            // swap: {
+            //     description: "Trade any two coins at the best price on the chain.",
+            //     logo: "/apps/swap.png", cover: "/apps/swap-cover.png", screenshots: [ "/apps/swap-1.png" ],
+            //     audit: { by: "Example Audits", url: "https://example.com/audits/bwscdex.pdf", date: "2026-12" },
+            //     links: { docs: "https://www.bluewolfchain.com/#/docs" },
+            // },
+            // explorer: { hidden: true },
+        },
         apps: [
             // EXAMPLES: four games to show how the directory looks (pictures in public/apps/). Replace with your real apps;
             // fill url to make one live ("" = Coming soon).
