@@ -2,7 +2,8 @@
  * YOUR CODE (off-chain). The app directory: every app and utility of the chain in one list, for the Apps page, each
  * app's own page, the home page and the search box in the header.
  *
- *   Built in (this website): Swap, Limit orders, Pool, Bridge, Stake (+ the explorer). Always listed, badge Core.
+ *   Built in (this website): Swap, Limit orders, Pool, Bridge, Stake, Multi transfer (+ the explorer). Badge Core.
+ *     settings/config.js `directory.builtIn` changes any of their details or hides one: { swap: { logo, about, … } }
  *   Everything else: settings/config.js `directory.apps` (games, other projects, tools…), no code change needed.
  *
  * An app (settings/config.js directory.apps):
@@ -50,6 +51,8 @@ const BUILT_IN = [
     ...a, core: true, status: "live", featured: true, developer: settings.appName, links: {}, screenshots: [], logo: "", cover: "", risk: "", audit: null, addedAt: "",
     programs: a.program && config.programs?.[a.program] ? [ { label: a.name, address: lower(config.programs[a.program]) } ] : [],
 }));
+/** The details of a built-in app that settings/config.js directory.builtIn may change */
+const BUILT_IN_KEYS = [ "name", "category", "description", "about", "logo", "cover", "screenshots", "developer", "links", "tags", "risk", "audit", "addedAt", "status", "featured", "hidden" ];
 
 const DEFAULT_CATEGORIES = [ { id: "defi", label: "DeFi", tone: "sky" }, { id: "games", label: "Games", tone: "fuchsia" }, { id: "tools", label: "Tools", tone: "zinc" } ];
 const TONES = [ "sky", "fuchsia", "emerald", "amber", "violet", "rose", "zinc", "brand" ];
@@ -63,38 +66,67 @@ const RISKS = {
     high: { label: "High risk", tone: "rose", text: "New or unaudited, game of chance, or the team can change how it works. Only use what you can afford to lose." },
 };
 
-/* ------------------------------------ checks (settings/config.js directory.apps) */
+/* ------------------------------------ checks (settings/config.js directory.apps and directory.builtIn) */
 
 const isPicture = (v) => !v || /^(https:\/\/|\/)/.test(String(v));
 const isLink = (v) => !v || /^https:\/\//.test(String(v));
-const seen = new Set(BUILT_IN.map((a) => a.id));
-const OTHERS = (config.directory?.apps ?? []).filter((a) => {
-    const where = `settings/config.js: directory.apps (${JSON.stringify(a?.id ?? a?.name)})`;
-    if (!a?.id || !a?.name) { addProblem(`${where} needs an id and a name.`); return false; }
-    if (seen.has(a.id)) { addProblem(`${where}: the id is used twice.`); return false; }
-    seen.add(a.id);
-    if (!CATEGORIES.some((c) => c.id === a.category)) addProblem(`${where}: category "${a.category}" is not in directory.categories.`);
-    if (a.url && !/^(https:\/\/|#\/)/.test(String(a.url))) addProblem(`${where}: url must start with https:// or #/ (or be "" for coming soon).`);
+
+/** Reports what is wrong with an app's details (shown in the settings check); `builtIn` skips id / url / programs */
+function check(a, where, { builtIn = false } = {}) {
+    if (!builtIn && (!a?.id || !a?.name)) { addProblem(`${where} needs an id and a name.`); return false; }
+    if (a.category !== undefined && !CATEGORIES.some((c) => c.id === a.category)) addProblem(`${where}: category "${a.category}" is not in directory.categories.`);
+    if (!builtIn && a.url && !/^(https:\/\/|#\/)/.test(String(a.url))) addProblem(`${where}: url must start with https:// or #/ (or be "" for coming soon).`);
     for (const k of [ "logo", "cover" ]) if (!isPicture(a[k])) addProblem(`${where}: ${k} must be an https:// address or a file in public/ (/apps/x.png).`);
-    if ((a.screenshots ?? []).some((s) => !isPicture(s))) addProblem(`${where}: screenshots must be https:// addresses or files in public/.`);
+    if (a.screenshots !== undefined && (!Array.isArray(a.screenshots) || a.screenshots.some((x) => !isPicture(x)))) addProblem(`${where}: screenshots must be a list of https:// addresses or files in public/.`);
     for (const [ k, v ] of Object.entries(a.links ?? {})) if (!isLink(v)) addProblem(`${where}: links.${k} must start with https://.`);
     if (a.risk && !RISKS[a.risk]) addProblem(`${where}: risk must be "low", "medium" or "high".`);
     if (a.audit && (!a.audit.by || !isLink(a.audit.url))) addProblem(`${where}: audit needs "by" (who audited) and an https:// "url" to the report.`);
-    for (const p of a.programs ?? []) if (!/^0x[0-9a-fA-F]{40}$/.test(String(p?.address ?? ""))) addProblem(`${where}: programs must be { label, address } with a 0x address.`);
+    if (a.status !== undefined && a.status !== "" && a.status !== "beta" && a.status !== "live") addProblem(`${where}: status must be "beta" (or left out).`);
+    if (!builtIn) for (const p of a.programs ?? []) if (!/^0x[0-9a-fA-F]{40}$/.test(String(p?.address ?? ""))) addProblem(`${where}: programs must be { label, address } with a 0x address.`);
     return true;
-}).map((a) => ({
+}
+
+/** Plain values for the pages */
+const normalized = (a) => ({
     id: String(a.id), name: String(a.name), category: String(a.category), description: String(a.description ?? ""),
     about: String(a.about ?? ""), url: String(a.url ?? ""), logo: a.logo ? String(a.logo) : "", cover: a.cover ? String(a.cover) : "",
+    icon: a.icon ?? "", program: a.program ?? "",
     screenshots: (a.screenshots ?? []).map(String), developer: String(a.developer ?? ""), links: { ...(a.links ?? {}) },
     programs: (a.programs ?? []).map((p) => ({ label: String(p.label ?? "Program"), address: lower(p.address) })),
     tags: Array.isArray(a.tags) ? a.tags.map(String) : [], addedAt: a.addedAt ? String(a.addedAt) : "",
     status: a.url ? (a.status === "beta" ? "beta" : "live") : "soon", featured: Boolean(a.featured),
     core: a.core === true, audit: a.audit ? { by: String(a.audit.by), url: String(a.audit.url ?? ""), date: String(a.audit.date ?? "") } : null,
     risk: RISKS[a.risk] ? a.risk : "",
-}));
+});
+
+/* The built-in apps with settings/config.js directory.builtIn applied: only the keys given change */
+const CHANGES = config.directory?.builtIn ?? {};
+for (const id of Object.keys(CHANGES)) {
+    if (!BUILT_IN.some((a) => a.id === id)) addProblem(`settings/config.js: directory.builtIn.${id}: there is no built-in app "${id}" (${BUILT_IN.map((a) => a.id).join(", ")}).`);
+}
+const BUILT_IN_APPS = BUILT_IN.map((base) => {
+    const change = CHANGES[base.id];
+    if (!change || typeof change !== "object") return normalized(base);
+    const where = `settings/config.js: directory.builtIn.${base.id}`;
+    for (const k of Object.keys(change)) if (!BUILT_IN_KEYS.includes(k)) addProblem(`${where}: "${k}" cannot be changed (${BUILT_IN_KEYS.join(", ")}).`);
+    check(change, where, { builtIn: true });
+    const picked = Object.fromEntries(Object.entries(change).filter(([ k, v ]) => BUILT_IN_KEYS.includes(k) && v !== undefined));
+    const merged = { ...base, ...picked };
+    if (merged.category !== base.category && !CATEGORIES.some((c) => c.id === merged.category)) merged.category = base.category;
+    return { ...normalized(merged), hidden: change.hidden === true };
+}).filter((a) => !a.hidden);
+
+const seen = new Set(BUILT_IN.map((a) => a.id));
+const OTHERS = (config.directory?.apps ?? []).filter((a) => {
+    const where = `settings/config.js: directory.apps (${JSON.stringify(a?.id ?? a?.name)})`;
+    if (!check(a, where)) return false;
+    if (seen.has(a.id)) { addProblem(`${where}: the id is used twice${BUILT_IN.some((b) => b.id === a.id) ? ` (a built-in app: change it in directory.builtIn.${a.id})` : ""}.`); return false; }
+    seen.add(a.id);
+    return true;
+}).map(normalized);
 
 /** Every app: built-in first, then settings order */
-const APPS = [ ...BUILT_IN, ...OTHERS ];
+const APPS = [ ...BUILT_IN_APPS, ...OTHERS ];
 
 const categoryOf = (id) => CATEGORIES.find((c) => c.id === id) ?? { id, label: id, tone: "zinc" };
 const categoryLabel = (id) => categoryOf(id).label;
