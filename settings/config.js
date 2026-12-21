@@ -105,7 +105,7 @@ export default {
                 description: "Build your defense, explore the Scrap Planet, and rise through the ranks!",
                 about: "Scrap Planet Tower challenges players to construct and upgrade towers across 7 stages. Each stage brings new challenges that test your defensive strategies.\n\nDiscover NFT Loot Boxes containing Gear and Metal, or get lucky and unlock new towers to expand your collection.\n\nTake part in seasonal competitions, climb the leaderboard, and earn monthly rewards based on your ranking.",
                 programs: [
-                    { label: "Nft", address: "0x6719e754e19fdeddf99db6111cf9eebd7a7c637c" },
+                    { label: "NFT", address: "0x6719e754e19fdeddf99db6111cf9eebd7a7c637c" },
                     { label: "Router", address: "0x9ee79e4d54e6c557ca77cb328af085701745a784" }
                 ],
                 tags: ["arcade", "tower defense", "leaderboard"]
